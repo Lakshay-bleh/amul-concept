@@ -45,17 +45,17 @@ const pats=[0,1,2].map(i=>{const m=new T.Mesh(blockGeo(.62,.3,.48,.07,24,4),butt
 scene.traverse(o=>{if(o.isMesh&&o.material.userData?.depth)o.customDepthMaterial=o.material.userData.depth})
 /* shots: s, target xyz, azimuth, height angle, landscape frame height, lens, roll, screen x, y | portrait frame width, y, x */
 const K=[
-[0,0,1.5,0,0,7,5.2,24,0,.5,.5,5.8,.42,.5],[.45,0,1.5,0,-8,10,5.0,24,0,.5,.5,5.6,.42,.5],
-[.95,6.6,1.05,.2,30,24,2.6,30,0,.64,.55,3.6,.36,.5],[1.85,6.6,1.1,.2,42,30,2.4,30,0,.64,.55,3.4,.36,.5],
-[2.15,9,1,.4,20,34,4.2,30,0,.64,.55,5.2,.36,.5],[2.55,11.4,.6,.6,0,50,3.0,30,0,.66,.55,3.6,.34,.5],[3.8,11.4,.55,.6,30,70,2.8,30,0,.66,.55,3.4,.34,.5],
-[4.1,0,1.5,0,8,9,6.6,24,0,.69,.5,6,.4,.5],[4.95,0,1.4,0,14,12,6.6,24,0,.69,.5,6,.4,.5],
-[5.1,20,0,0,0,76,5.4,30,0,.66,.52,5.2,.36,.5],[5.95,20,0,0,30,82,5.2,30,0,.66,.52,5,.36,.5],
-[6.1,27.5,.6,0,14,36,3.0,30,0,.66,.55,4.4,.36,.5],[6.95,27.5,.5,.2,26,46,3.2,30,0,.66,.55,4.4,.36,.5],
-[7.1,34.5,.4,0,-16,58,3.2,30,0,.66,.55,6.4,.36,.5],[7.95,34.5,.4,0,-4,66,3.0,30,0,.66,.55,6.2,.36,.5],
+[0,0,1.5,0,0,7,5.2,24,0,.5,.5,5.2,.44,.5],[.45,0,1.5,0,-8,10,5.0,24,0,.5,.5,5.2,.44,.5],
+[.95,6.6,1.05,.2,30,24,2.6,30,0,.64,.55,3.06,.42,.5],[1.85,6.6,1.1,.2,42,30,2.4,30,0,.64,.55,2.89,.42,.5],
+[2.15,9,1,.4,20,34,4.2,30,0,.64,.55,4.16,.42,.5],[2.55,11.4,.6,.6,0,50,3.0,30,0,.66,.55,2.88,.42,.5],[3.8,11.4,.55,.6,30,70,2.8,30,0,.66,.55,2.72,.42,.5],
+[4.1,0,1.5,0,8,9,6.6,24,0,.69,.5,6,.42,.5],[4.95,0,1.4,0,14,12,6.6,24,0,.69,.5,6,.42,.5],
+[5.1,20,0,0,0,76,5.4,30,0,.66,.52,4.58,.42,.5],[5.95,20,0,0,30,82,5.2,30,0,.66,.52,4.4,.42,.5],
+[6.1,27.5,.6,0,14,36,3.0,30,0,.66,.55,3.87,.42,.5],[6.95,27.5,.5,.2,26,46,3.2,30,0,.66,.55,3.87,.42,.5],
+[7.1,34.5,.4,0,-16,58,3.9,30,0,.66,.55,4.75,.42,.5],[7.95,34.5,.4,0,-4,66,3.7,30,0,.66,.55,4.58,.42,.5],
 [8.12,44,0,.1,0,84,4.4,30,0,.7,.53,4.3,.3,.5],[20,44,0,.1,0,84,4.4,30,0,.7,.53,4.3,.3,.5]]
 const shot=s=>{let i=0;while(i<K.length-2&&s>=K[i+1][0])i++;const a=K[i],b=K[i+1],long=b[0]-a[0]>.4,t=seg(s,a[0],b[0]),e=long?t:ease(t);return a.map((v,k)=>lerp(v,b[k],e))}
 const tg=new T.Vector3
-function aim(k){const H=portrait?k[11]/(w/h):k[6],d=Math.max(H/2/Math.tan(k[7]*rad/2),2.2),az=k[4]*rad,el=k[5]*rad;tg.set(k[1],k[2],k[3]);cam.fov=k[7];cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(tg);cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(k[8]*rad);const fx=portrait?k[13]:k[9],fy=portrait?k[12]:k[10];cam.setViewOffset(w,h,(.5-fx)*w,(.5-fy)*h,w,h);cam.updateMatrixWorld()}
+function aim(k){const sh=!portrait&&h<500,H=portrait?k[11]/(w/h):k[6]*(sh?1.22:1),d=Math.max(H/2/Math.tan(k[7]*rad/2),2.2),az=k[4]*rad,el=k[5]*rad;tg.set(k[1],k[2],k[3]);cam.fov=k[7];cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(tg);cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(k[8]*rad);const fx=portrait?k[13]:k[9],fy=portrait?k[12]:k[10]+(sh?.05:0);cam.setViewOffset(w,h,(.5-fx)*w,(.5-fy)*h,w,h);cam.updateMatrixWorld()}
 
 /* knife poses: on edge for shaving, flat for spreading */
 const kv3=new T.Vector3,qa=new T.Quaternion,qb=new T.Quaternion,v1=new T.Vector3,v2=new T.Vector3,m1=new T.Matrix4,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1)
@@ -155,7 +155,7 @@ const ring=(c,r,y,n=16)=>[...Array(n)].map((_,i)=>[c.x+Math.sin(i/n*TAU)*r,y,c.z
 window.__stat={n:0};window.__go=go
 if(dev)window.__d={beats:()=>[.02,.4,1.0,1.45,1.8,2.2,2.6,3.0,3.5,4.2,4.6,4.9,5.3,5.7,6.3,6.6,6.85,7.3,7.7,8.4],toy:TO,say,scene,KN,demo(ht){TO.reset();setHeat(ht);for(const[a,b]of[[[-1.2,0,-.5],[1.2,0,-.45]],[[1.2,0,0],[-1.2,0,.05]],[[-1.2,0,.5],[1.2,0,.55]],[[1.1,0,-.9],[-1.1,0,-.9]],[[-1.1,0,.95],[1.1,0,.9]]])TO.stroke(new T.Vector3(...a),new T.Vector3(...b));for(let i=0;i<40;i++)step(1/60);verdict();draw()},picture:async()=>(await picture()).toDataURL('image/jpeg',.85),stroke:(a,b)=>{TO.stroke(new T.Vector3(...a),new T.Vector3(...b));verdict()},setHeat,
  set(v){go(v);read();fz=1;s=st;heat=heatAt(s);for(let i=0;i<30;i++){idle+=.02;step(.02)}draw()},run(sec){for(let i=0;i<sec*60;i++){idle+=1/60;step(1/60)}draw()},free(){fz=null},info:()=>({...gl.info.render,dpr}),
- things(){SG.g.updateMatrixWorld();const o=[];if(SG.g.visible&&s<.9)o.push(['sign',...bx(SG.box(),SG.g)]);if(s>.98&&s<1.9)o.push(['block',...bx([[-1.2,0,-.7],[1.2,0,-.7],[-1.2,BH,.7],[1.2,BH,.7],[-1.2,0,.7],[1.2,BH,-.7]].map(p=>[p[0]+BLK.x,p[1],p[2]+BLK.z]))]);if(s>2.6&&s<3.9)o.push(['pav',...bx(ring(PAV,1.15,0).concat(ring(PAV,1.0,PAVT)))]);if(s>5.2&&s<5.95)o.push(['paratha',...bx(ring(PX,PR.R,.1))]);if(s>6.2&&s<6.95)o.push(['bhutta',...bx([[CX.x-1.7,0,-CR],[CX.x+1.7,2*CR,CR],[CX.x-1.7,2*CR,CR],[CX.x+1.7,0,-CR]])]);if(s>7.2&&s<7.95)o.push(['dosa',...bx([[DX.x-2.8,0,-DR],[DX.x+2.8,2*DR,DR],[DX.x-2.8,2*DR,DR],[DX.x+2.8,0,-DR]])]);if(s>8.1)o.push(['toast',...bx([[-1.5,TT,-1.6],[1.5,TT,1.4],[-1.5,TT,1.4],[1.5,TT,-1.6]].map(p=>[p[0]+TX.x,p[1],p[2]+TX.z]))]);return o}}
+ things(){SG.g.updateMatrixWorld();const o=[];if(SG.g.visible&&s<.9)o.push(['sign',...bx(SG.box(),SG.g)]);if(s>.98&&s<1.9)o.push(['block',...bx([[-1.2,0,-.7],[1.2,0,-.7],[-1.2,BH,.7],[1.2,BH,.7],[-1.2,0,.7],[1.2,BH,-.7]].map(p=>[p[0]+BLK.x,p[1],p[2]+BLK.z]))]);if(s>2.6&&s<3.9)o.push(['pav',...bx(ring(PAV,1.15,0).concat(ring(PAV,1.0,PAVT)))]);if(s>5.2&&s<5.95)o.push(['paratha',...bx(ring(PX,PR.R,.1))]);if(s>6.2&&s<6.95)o.push(['bhutta',...bx([[CX.x-1.7,0,-CR],[CX.x+1.7,2*CR,CR],[CX.x-1.7,2*CR,CR],[CX.x+1.7,0,-CR]])]);if(s>7.2&&s<7.95)o.push(['dosa',...bx([[DX.x-2.2,0,-DR],[DX.x+2.2,2*DR,DR],[DX.x-2.2,2*DR,DR],[DX.x+2.2,0,-DR]])]);if(s>8.1)o.push(['toast',...bx([[-1.5,TT,-1.6],[1.5,TT,1.4],[-1.5,TT,1.4],[1.5,TT,-1.6]].map(p=>[p[0]+TX.x,p[1],p[2]+TX.z]))]);return o}}
 /* warm every shader before the first frame so nothing hitches mid-scroll */
 step(0);const keep=[];scene.traverse(o=>{keep.push([o,o.visible]);o.visible=true})
 gl.setRenderTarget(buf);gl.compileAsync(scene,cam).catch(()=>{}).then(()=>{draw();keep.forEach(([o,v])=>o.visible=v);last=performance.now();step(.016);draw();root.classList.add('go');requestAnimationFrame(frame)})

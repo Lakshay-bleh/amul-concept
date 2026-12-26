@@ -20,7 +20,7 @@ export function pav(){const g=new T.Group(),pr=[[0,0],[.95,0],[1.06,.05],[1.13,.
 export function paratha(){const g=new T.Group(),R0=2.15
  const top=sh(new T.Mesh(new T.RingGeometry(.001,R0,140,44).rotateX(-PI/2),foodMat({key:'par',rough:.7,vcode:`{float r=length(transformed.xz);transformed.y=.1+.05*(fb(transformed.xz*.9)-.5)*smoothstep(${R0},${R0-.6},r)-.03*smoothstep(${R0-.3},${R0},r);}`,
  fcode:`float r=length(vLp.xz),a=atan(vLp.z,vLp.x);float lay=.5+.5*sin(r*15.+a*1.+fb(vLp.xz*1.5)*5.);float bl=smoothstep(.56,.74,fb(vLp.xz*2.2+4.));float ch=smoothstep(.72,.8,vn(vLp.xz*9.))*bl;
- fh=smoothstep(.65,1.,lay)*.85;fc=mix(vec3(.7,.44,.17),vec3(.58,.33,.11),lay*.4+fb(vLp.xz*5.)*.3);fc=mix(fc,vec3(.45,.2,.05),bl*.8);fc=mix(fc,vec3(.2,.1,.04),ch*.8);fc*=1.-.18*smoothstep(${R0-.25},${R0},r);fr=mix(.7,.5,bl);`})))
+ fh=smoothstep(.65,1.,lay)*.85;fc=mix(vec3(.64,.38,.13),vec3(.52,.28,.08),lay*.4+fb(vLp.xz*5.)*.3);fc=mix(fc,vec3(.45,.2,.05),bl*.8);fc=mix(fc,vec3(.2,.1,.04),ch*.8);fc*=1.-.18*smoothstep(${R0-.25},${R0},r);fr=mix(.7,.5,bl);`})))
  const side=sh(new T.Mesh(new T.CylinderGeometry(R0,R0-.05,.07,140,1,true),top.material));side.position.y=.035
  g.add(top,side);return{g,mat:top.material,R:R0,top:.1}}
 
@@ -36,7 +36,7 @@ export function corn(){const g=new T.Group(),L=3.4
 
 /* dosa: one long crisp roll along x */
 export const DR=.42
-export function dosa(){const g=new T.Group(),L=5.6
+export function dosa(){const g=new T.Group(),L=4.4
  const roll=sh(new T.Mesh(new T.CylinderGeometry(DR,DR,L,72,120,true).rotateZ(PI/2),foodMat({key:'dosa',rough:.6,side:T.DoubleSide,
  vcode:`{float w=vn(vec2(transformed.x*1.3,atan(transformed.z,transformed.y)*2.));transformed.yz*=1.+.06*(w-.5)+.05*smoothstep(${(L/2-.5).toFixed(2)},${(L/2).toFixed(2)},abs(transformed.x));}`,
  fcode:`vec2 q=vec2(vLp.x*1.8,atan(vLp.z,vLp.y)*1.1);float lace=smoothstep(.5,.66,fb(q*3.7+7.));float pit=smoothstep(.66,.78,vn(q*18.));fh=max(lace*.7,pit);
