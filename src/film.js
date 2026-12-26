@@ -19,7 +19,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.3,140);let w=1,h=1,p
 
 /* studio: a seamless paper sweep that changes colour with the heat */
 {const s=new T.Scene(),q=(c,i,x,y,z,sx,sy)=>{const m=new T.Mesh(new T.PlaneGeometry(sx,sy),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)}
- s.background=new T.Color('#8a8f9c');q('#fff8ec',9,-6,7,6,4,4);q('#fff',4,7,5,4,2,6);q('#eef3ff',5,0,10,0,6,6);q('#ffe2b0',2.4,6,2,-7,3,5);q('#c8d4ff',2,-7,2,-5,2,5);q('#5a4a40',.6,0,-9,0,20,20)
+ s.background=new T.Color('#8a8f9c');q('#fff8ec',9,-6,7,6,4,4);q('#fff',4,7,5,4,2,6);q('#eef3ff',1.6,0,10,0,6,6);q('#ffe2b0',2.4,6,2,-7,3,5);q('#c8d4ff',2,-7,2,-5,2,5);q('#5a4a40',.6,0,-9,0,20,20)
  const pm=new T.PMREMGenerator(gl);scene.environment=pm.fromScene(s,.02).texture;pm.dispose();scene.environmentIntensity=.55}
 const paperC=new T.Color().copy(ICE),paper=new T.MeshStandardMaterial({color:paperC,roughness:.95})
 {const pr=[];for(let i=0;i<=24;i++){const a=i/24*PI/2;pr.push([-5-Math.sin(a)*5,5-Math.cos(a)*5])}const P=[[40,0],[-5,0],...pr.slice(1),[-10,45]],g=new T.BufferGeometry(),pos=[],ix=[];for(const[z,y]of P){pos.push(-60,y,z,120,y,z)}for(let i=0;i<P.length-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,paper);m.receiveShadow=true;scene.add(m)}
@@ -51,7 +51,7 @@ const K=[
 [4.1,0,1.5,0,8,9,6.6,24,0,.69,.5,6,.42,.5],[4.95,0,1.4,0,14,12,6.6,24,0,.69,.5,6,.42,.5],
 [5.1,20,0,0,0,76,5.4,30,0,.66,.52,4.58,.42,.5],[5.95,20,0,0,30,82,5.2,30,0,.66,.52,4.4,.42,.5],
 [6.1,27.5,.6,0,14,36,3.0,30,0,.66,.55,3.87,.42,.5],[6.95,27.5,.5,.2,26,46,3.2,30,0,.66,.55,3.87,.42,.5],
-[7.1,34.5,.4,0,-16,58,3.9,30,0,.66,.55,4.75,.42,.5],[7.95,34.5,.4,0,-4,66,3.7,30,0,.66,.55,4.58,.42,.5],
+[7.1,34.5,.4,0,-16,58,4.4,30,0,.63,.55,5.1,.42,.5],[7.95,34.5,.4,0,-4,66,4.2,30,0,.63,.55,5,.42,.5],
 [8.12,44,0,.1,0,84,4.4,30,0,.7,.53,4.3,.3,.5],[20,44,0,.1,0,84,4.4,30,0,.7,.53,4.3,.3,.5]]
 const shot=s=>{let i=0;while(i<K.length-2&&s>=K[i+1][0])i++;const a=K[i],b=K[i+1],long=b[0]-a[0]>.4,t=seg(s,a[0],b[0]),e=long?t:ease(t);return a.map((v,k)=>lerp(v,b[k],e))}
 const tg=new T.Vector3

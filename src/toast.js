@@ -24,7 +24,7 @@ crumb=mix(crumb,vec3(.7,.43,.12),b.b*.8);
 vec3 cr=mix(vec3(.55,.27,.08),vec3(.74,.43,.16),fb(vLp.xz*5.+vLp.y*4.));diffuseColor.rgb=mix(crumb,cr,crust);float rgh=mix(.9,.35,b.b)+b.g*.1;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=rgh;')}
  bread.material.customProgramCacheKey=()=>'bread';bread.castShadow=bread.receiveShadow=true
  const layer=new T.Mesh(new T.PlaneGeometry(2*BX,2*BX,150,150).rotateX(-PI/2),butterMat({u,pars:'uniform sampler2D uB;uniform float uX;varying float vB;',fpars:'varying float vB;',
-  code:`{vec2 q=P.xz/(2.*uX)+.5;float e=1./${N}.;float h=texture2D(uB,q).r,hx=texture2D(uB,q+vec2(e,0.)).r,hz=texture2D(uB,q+vec2(0.,e)).r;float k=.42;P.y=${TT}+.004+h*k;vB=h;objectNormal=normalize(vec3(-(hx-h)*k/(e*2.*uX),1.,-(hz-h)*k/(e*2.*uX)));}`,
+  code:`{vec2 q=P.xz/(2.*uX)+.5;float e=1./${N}.;float h=texture2D(uB,q).r,hx=texture2D(uB,q+vec2(e,0.)).r,hz=texture2D(uB,q+vec2(0.,e)).r;float k=.42;P.y=${TT}+.004+h*k;vB=h;float f=smoothstep(.02,.3,h)*.7;objectNormal=normalize(vec3(-(hx-h)*k*f/(e*2.*uX),1.,-(hz-h)*k*f/(e*2.*uX)));}`,
   frag:'if(vB<.012)discard;',key:'layer'},6))
  layer.receiveShadow=true;layer.frustumCulled=false
  g.add(bread,layer)
