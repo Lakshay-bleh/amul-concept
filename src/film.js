@@ -58,8 +58,8 @@ const tg=new T.Vector3
 function aim(k){const H=portrait?k[11]/(w/h):k[6],d=Math.max(H/2/Math.tan(k[7]*rad/2),2.2),az=k[4]*rad,el=k[5]*rad;tg.set(k[1],k[2],k[3]);cam.fov=k[7];cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(tg);cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(k[8]*rad);const fx=portrait?k[13]:k[9],fy=portrait?k[12]:k[10];cam.setViewOffset(w,h,(.5-fx)*w,(.5-fy)*h,w,h);cam.updateMatrixWorld()}
 
 /* knife poses: on edge for shaving, flat for spreading */
-const qa=new T.Quaternion,qb=new T.Quaternion,v1=new T.Vector3,v2=new T.Vector3,m1=new T.Matrix4,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1)
-function knifeAt(p,yaw,tilt,flat){if(flat){qa.setFromAxisAngle(Y,yaw);qb.setFromAxisAngle(X,-PI/2+tilt);KN.quaternion.multiplyQuaternions(qa,qb)}else{qa.setFromAxisAngle(Z,tilt);qb.setFromAxisAngle(Y,PI/2+yaw);KN.quaternion.multiplyQuaternions(qa,qb)}v1.set(1.05,0,0).applyQuaternion(KN.quaternion);KN.position.copy(p).sub(v1)}
+const kv3=new T.Vector3,qa=new T.Quaternion,qb=new T.Quaternion,v1=new T.Vector3,v2=new T.Vector3,m1=new T.Matrix4,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1)
+function knifeAt(p,yaw,tilt,flat){if(flat){qa.setFromAxisAngle(Y,yaw);qb.setFromAxisAngle(X,-PI/2+tilt);KN.quaternion.multiplyQuaternions(qa,qb)}else{qa.setFromAxisAngle(Z,tilt);qb.setFromAxisAngle(Y,PI/2+yaw);KN.quaternion.multiplyQuaternions(qa,qb)}kv3.set(1.05,0,0).applyQuaternion(KN.quaternion);KN.position.copy(p).sub(kv3)}
 
 /* the heat: icy paper when cold, coral when warm, tawa orange when hot */
 const heatAt=s=>s<1.9?0:s<3.9?.5*sm(s,1.95,2.6):s<5.02?lerp(.5,1,sm(s,4.0,4.5)):s<8.05?.55:toyHeat
@@ -78,11 +78,11 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-TT),hit=new 
 const toLocal=(cx,cy)=>{nd.set(cx/w*2-1,-(cy/h)*2+1);ray.setFromCamera(nd,cam);if(!ray.ray.intersectPlane(plane,hit))return null;return hit.clone().sub(TX)}
 let drag=false,lastP=null,kp=new T.Vector3(.9,0,.9),kyaw=0,kdown=0,pid=null,spreadT=0
 const playing=()=>s>8.05
-pad.addEventListener('pointerdown',e=>{if(e.button||!playing())return;const p=toLocal(e.clientX,e.clientY);if(!p)return;drag=true;pid=e.pointerId;lastP=p;kp.copy(p);pad.classList.add('held');try{pad.setPointerCapture(e.pointerId)}catch(_){}})
+pad.addEventListener('pointerdown',e=>{if(e.button||!playing())return;const p=toLocal(e.clientX,e.clientY);if(!p)return;drag=true;TO.begin();pid=e.pointerId;lastP=p;kp.copy(p);pad.classList.add('held');try{pad.setPointerCapture(e.pointerId)}catch(_){}})
 pad.addEventListener('pointermove',e=>{if(!playing())return;const p=toLocal(e.clientX,e.clientY);if(!p)return;if(drag&&e.pointerId==pid){const dx=p.x-lastP.x,dz=p.z-lastP.z;if(dx*dx+dz*dz>1e-5){const a=Math.atan2(dx,dz);kyaw+=Math.atan2(Math.sin(a-kyaw),Math.cos(a-kyaw))*.35}TO.stroke(lastP,p);lastP=p;spreadT=0}kp.copy(p)})
 const end=()=>{if(!drag)return;drag=false;pad.classList.remove('held');verdict()};for(const k of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(k,end)
 function verdict(){const t=TO.stats();if(t.moved<.4)return;const cov=Math.round(t.cov*100),mm=t.mm.toFixed(1),line=`${cov}% covered, ${mm} mm thick, ${t.tears} ${t.tears==1?'tear':'tears'}.`
- let a='Nearly.';if(t.tears>=3)a='Torn.';else if(t.soak>.22)a='Drowned.';else if(t.cov<.35)a='Stingy.';else if(t.mm>1.5)a='Bold.';else if(t.cov>.84&&t.tears==0)a='Perfect.';say(a,line);save.hidden=false}
+ let a='Nearly.';if(t.tears>=3)a='Torn.';else if(t.soak>.45)a='Drowned.';else if(t.cov<.35)a='Stingy.';else if(t.mm>1.5)a='Bold.';else if(t.cov>.84&&t.tears==0)a='Perfect.';say(a,line);save.hidden=false}
 fresh.onclick=()=>{TO.reset();say('Your turn.','Drag the knife across the toast.')}
 /* the picture to share: drawn on the spot, saved or shared only if you ask */
 async function picture(){const W=1080,H=1350,pw=w,ph=h,pr=gl.getPixelRatio(),pp=portrait,kv=KN.visible;gl.setPixelRatio(1);gl.setSize(W,H,false);buf.setSize(W,H);w=W;h=H;portrait=true;cam.aspect=W/H;KN.visible=false
@@ -120,12 +120,12 @@ function step(dt){
  /* pav soaks */
  const pu=PV.mat.userData.u;pu.uC.value.set(land.x,PAVT,land.z);pu.uR.value=.12+1.05*melt;pu.uA.value=sm(s,2.7,2.95)
  /* pats: paratha, bhutta, dosa */
- patDrop(pats[0],PR.mat,s,5.1,new T.Vector3(PX.x-.1,PR.top,PX.z+.05),new T.Vector3(1,1,1),2.0,0)
+ patDrop(pats[0],PR.mat,s,5.1,new T.Vector3(PX.x-.1,PR.top,PX.z+.05),new T.Vector3(1,1,1),1.15,0)
  {const p=pats[1],a=6.1,u=CO.mat.userData.u;p.visible=s>a-.05&&s<7.02;const f=seg(s,a,a+.12),slide=sm(s,a+.22,a+.58),fall=seg(s,a+.58,a+.7),sl=sm(s,a+.2,a+.5)*.35+sm(s,a+.7,a+.85)*.6
   const ang=slide*1.85,r=CR+.14*(1-.4*sl);let x=CX.x-.3,y=CR+Math.cos(ang)*r+(1-f*f)*2.6,z=Math.sin(ang)*r;if(fall>0){y=lerp(CR+Math.cos(ang)*r,0,fall*fall);z+=fall*.35}
   p.position.set(x,y-.15*Math.cos(ang)*(fall>0?1-fall:1),z);p.rotation.set(fall>0?ang*(1-fall):ang,.12,0);const b=squish(seg(s,a+.12,a+.24));p.scale.set(1,f<1?1:1-.2*(1-b)*Math.sin(b*8),1);p.material.userData.u.uSl.value=sl;p.material.userData.u.uMelt.value=sl
   u.uC.value.set(x,2*CR,0);u.uAn.value.set(1.5,.42,.42);u.uR.value=.15+.5*slide+.35*sm(s,a+.3,a+.9);u.uA.value=sm(s,a+.12,a+.3)}
- patDrop(pats[2],DO.mat,s,7.1,new T.Vector3(DX.x-.4,2*DR-.05,DX.z),new T.Vector3(.55,1.2,1.2),1.9,0)
+ patDrop(pats[2],DO.mat,s,7.1,new T.Vector3(DX.x-.4,2*DR-.05,DX.z),new T.Vector3(.5,1.3,1.3),1.2,0)
  /* toy */
  TO.g.visible=s>7.6;if(play){TO.step(dt);kdown=lerp(kdown,drag?1:0,1-Math.exp(-dt*14));spreadT+=dt;knifeAt(v1.set(TX.x+kp.x,TT+.03+.35*(1-kdown),TX.z+kp.z),kyaw,.32-.12*kdown,true)}
  /* light follows the shot */
@@ -153,7 +153,7 @@ gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();root.cl
 const bx=(pts,obj)=>{const r=[1e9,1e9,-1e9,-1e9];for(const p of pts){v1.set(...p);if(obj)v1.applyMatrix4(obj.matrixWorld);v1.project(cam);const x=(v1.x*.5+.5)*w,y=(.5-v1.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)}return r}
 const ring=(c,r,y,n=16)=>[...Array(n)].map((_,i)=>[c.x+Math.sin(i/n*TAU)*r,y,c.z+Math.cos(i/n*TAU)*r])
 window.__stat={n:0};window.__go=go
-if(dev)window.__d={beats:()=>[.02,.4,1.0,1.45,1.8,2.2,2.6,3.0,3.5,4.2,4.6,4.9,5.3,5.7,6.3,6.6,6.85,7.3,7.7,8.4],toy:TO,say,picture:async()=>(await picture()).toDataURL('image/jpeg',.85),stroke:(a,b)=>{TO.stroke(new T.Vector3(...a),new T.Vector3(...b));verdict()},setHeat,
+if(dev)window.__d={beats:()=>[.02,.4,1.0,1.45,1.8,2.2,2.6,3.0,3.5,4.2,4.6,4.9,5.3,5.7,6.3,6.6,6.85,7.3,7.7,8.4],toy:TO,say,scene,KN,demo(ht){TO.reset();setHeat(ht);for(const[a,b]of[[[-1.2,0,-.5],[1.2,0,-.45]],[[1.2,0,0],[-1.2,0,.05]],[[-1.2,0,.5],[1.2,0,.55]],[[1.1,0,-.9],[-1.1,0,-.9]],[[-1.1,0,.95],[1.1,0,.9]]])TO.stroke(new T.Vector3(...a),new T.Vector3(...b));for(let i=0;i<40;i++)step(1/60);verdict();draw()},picture:async()=>(await picture()).toDataURL('image/jpeg',.85),stroke:(a,b)=>{TO.stroke(new T.Vector3(...a),new T.Vector3(...b));verdict()},setHeat,
  set(v){go(v);read();fz=1;s=st;heat=heatAt(s);for(let i=0;i<30;i++){idle+=.02;step(.02)}draw()},run(sec){for(let i=0;i<sec*60;i++){idle+=1/60;step(1/60)}draw()},free(){fz=null},info:()=>({...gl.info.render,dpr}),
  things(){SG.g.updateMatrixWorld();const o=[];if(SG.g.visible&&s<.9)o.push(['sign',...bx(SG.box(),SG.g)]);if(s>.98&&s<1.9)o.push(['block',...bx([[-1.2,0,-.7],[1.2,0,-.7],[-1.2,BH,.7],[1.2,BH,.7],[-1.2,0,.7],[1.2,BH,-.7]].map(p=>[p[0]+BLK.x,p[1],p[2]+BLK.z]))]);if(s>2.6&&s<3.9)o.push(['pav',...bx(ring(PAV,1.15,0).concat(ring(PAV,1.0,PAVT)))]);if(s>5.2&&s<5.95)o.push(['paratha',...bx(ring(PX,PR.R,.1))]);if(s>6.2&&s<6.95)o.push(['bhutta',...bx([[CX.x-1.7,0,-CR],[CX.x+1.7,2*CR,CR],[CX.x-1.7,2*CR,CR],[CX.x+1.7,0,-CR]])]);if(s>7.2&&s<7.95)o.push(['dosa',...bx([[DX.x-2.8,0,-DR],[DX.x+2.8,2*DR,DR],[DX.x-2.8,2*DR,DR],[DX.x+2.8,0,-DR]])]);if(s>8.1)o.push(['toast',...bx([[-1.5,TT,-1.6],[1.5,TT,1.4],[-1.5,TT,1.4],[1.5,TT,-1.6]].map(p=>[p[0]+TX.x,p[1],p[2]+TX.z]))]);return o}}
 /* warm every shader before the first frame so nothing hitches mid-scroll */

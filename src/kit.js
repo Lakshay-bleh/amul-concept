@@ -46,8 +46,8 @@ export function foodMat(o){const m=new T.MeshStandardMaterial({color:'#fff',roug
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vLp;uniform vec3 uC,uAn;uniform float uR,uA;\n'+NOISE+(o.fpars||''))
    .replace('#include <color_fragment>',`#include <color_fragment>
 vec3 fc=vec3(1.);float fh=0.,fr=${(o.rough??.8).toFixed(2)};{${o.fcode}}
-float sw=0.;if(uA>0.){vec3 d=(vWp-uC)*uAn;float n=fb(vWp.xz*3.3+vWp.y*1.7);sw=smoothstep(0.,.07,uR-length(d)*(1.-.5*fh)-.3*n*uR)*uA;}
-diffuseColor.rgb=mix(fc,mix(fc*.78,vec3(1.,.72,.2),.55+.25*fh),sw);`)
+float sw=0.,pool=0.;if(uA>0.){vec3 d=(vWp-uC)*uAn;float n=fb(vWp.xz*3.3+vWp.y*1.7),dd=length(d)*(1.-.5*fh);sw=smoothstep(0.,.07,uR-dd-.3*n*uR)*uA;pool=sw*smoothstep(uR*.6,uR*.15,dd+.15*n*uR);}
+diffuseColor.rgb=mix(fc,fc*vec3(.78,.68,.5),sw*(.5+.5*fh));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.76,.26),pool*.85);`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(fr,.09,sw);')}
  m.customProgramCacheKey=()=>'food'+o.key
  return m}

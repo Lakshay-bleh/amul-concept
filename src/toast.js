@@ -19,36 +19,35 @@ export function toast(){
    .replace('#include <color_fragment>',`vec2 q=vLp.xz/(2.*uX)+.5;vec4 b=texture2D(uB,q);float sh=texture2D(uS,q).r,top=step(${TT-.02},vLp.y);
 float crust=1.-smoothstep(.5,.95,sh)*top;float pore=smoothstep(.58,.8,vn(vLp.xz*30.))*.8+smoothstep(.6,.85,fb(vLp.xz*9.))*.5;float toastN=fb(vLp.xz*2.2);
 vec3 crumb=mix(vec3(.9,.64,.32),vec3(.7,.4,.14),toastN*.9);crumb=mix(crumb,vec3(.5,.29,.1),clamp(pore,0.,1.)*.55);
-vec3 raw=mix(vec3(.98,.91,.74),vec3(.55,.36,.18),smoothstep(.5,.8,vn(vLp.xz*42.)));crumb=mix(crumb,raw,smoothstep(.3,.7,b.g));
+vec3 raw=mix(vec3(.98,.91,.74),vec3(.55,.36,.18),smoothstep(.5,.8,vn(vLp.xz*42.)));float tr=smoothstep(.3,.7,b.g);crumb=mix(crumb,raw,tr);crumb*=1.-.55*tr*smoothstep(.55,.75,vn(vLp.xz*18.));
 crumb=mix(crumb,vec3(.7,.43,.12),b.b*.8);
 vec3 cr=mix(vec3(.55,.27,.08),vec3(.74,.43,.16),fb(vLp.xz*5.+vLp.y*4.));diffuseColor.rgb=mix(crumb,cr,crust);float rgh=mix(.9,.35,b.b)+b.g*.1;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=rgh;')}
  bread.material.customProgramCacheKey=()=>'bread';bread.castShadow=bread.receiveShadow=true
  const layer=new T.Mesh(new T.PlaneGeometry(2*BX,2*BX,150,150).rotateX(-PI/2),butterMat({u,pars:'uniform sampler2D uB;uniform float uX;varying float vB;',fpars:'varying float vB;',
-  code:`{vec2 q=P.xz/(2.*uX)+.5;float e=1./${N}.;float h=texture2D(uB,q).r,hx=texture2D(uB,q+vec2(e,0.)).r,hz=texture2D(uB,q+vec2(0.,e)).r;float k=.25;P.y=${TT}+.004+h*k;vB=h;objectNormal=normalize(vec3(-(hx-h)*k/(e*2.*uX),1.,-(hz-h)*k/(e*2.*uX)));}`,
+  code:`{vec2 q=P.xz/(2.*uX)+.5;float e=1./${N}.;float h=texture2D(uB,q).r,hx=texture2D(uB,q+vec2(e,0.)).r,hz=texture2D(uB,q+vec2(0.,e)).r;float k=.42;P.y=${TT}+.004+h*k;vB=h;objectNormal=normalize(vec3(-(hx-h)*k/(e*2.*uX),1.,-(hz-h)*k/(e*2.*uX)));}`,
   frag:'if(vB<.012)discard;',key:'layer'},6))
- layer.castShadow=true;layer.receiveShadow=true;layer.frustumCulled=false
+ layer.receiveShadow=true;layer.frustumCulled=false
  g.add(bread,layer)
  /* state */
- let heat=.4,load=new Float32Array(28),last=null,drag=false,dirty=true,moved=0
- const K=28,BL=1.5,cell=2*BX/N,idx=(x,z)=>{const i=Math.round((x/(2*BX)+.5)*N-.5),j=Math.round((z/(2*BX)+.5)*N-.5);return i<0||j<0||i>=N||j>=N?-1:j*N+i}
+ let strokeSeed=0,heat=.4,load=new Float32Array(48),last=null,drag=false,dirty=true,moved=0
+ const K=48,BL=1.5,cell=2*BX/N,idx=(x,z)=>{const i=Math.round((x/(2*BX)+.5)*N-.5),j=Math.round((z/(2*BX)+.5)*N-.5);return i<0||j<0||i>=N||j>=N?-1:j*N+i}
  function reset(){B.fill(0);Tr.fill(0);Sk.fill(0);load.fill(0);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2*BX-BX,z=(j+.5)/N*2*BX-BX,dx=Math.max(0,Math.abs(x+.15)-.36),dz=Math.max(0,Math.abs(z-.1)-.24),d=Math.hypot(dx,dz);B[j*N+i]=d<.1?3.6*Math.sqrt(1-(d/.1)**2):0}dirty=true;moved=0}
  reset()
  const pr=()=>{const c=clamp((.36-heat)/.36),h=clamp((heat-.66)/.34);return{c,h,s:1-c-h}}
  function stroke(p0,p1){const dx=p1.x-p0.x,dz=p1.z-p0.z,L=Math.hypot(dx,dz);if(L<1e-4)return;const n=Math.ceil(L/(cell*.7)),ux=dx/L,uz=dz/L,px=-uz,pz=ux,{c,h,s}=pr()
-  const hb=.22*s+.75*c+.07*h,amp=.55*s+1.1*c,rate=.16*s+.1*c+.34*h
+  const rs=strokeSeed,hb=.22*s+.75*c+.07*h,amp=.55*s+1.1*c,rate=.16*s+.1*c+.34*h
   for(let k=1;k<=n;k++){const x0=p0.x+dx*k/n,z0=p0.z+dz*k/n
    for(let j=0;j<K;j++){const o=(j/(K-1)-.5)*BL,i=idx(x0+px*o,z0+pz*o);if(i<0||!M[i])continue
-    const hj=hb*(1+amp*(R(j,7)-.5)*2*(.6+.4*Math.sin(j*1.9))),b=B[i]
-    if(b>hj){const t=(b-hj)*(c>.5?.55:.92);B[i]-=t;load[j]+=t}
-    let d=load[j]*rate;if(c>0){const lump=R(i,3)>.5+.3*c?1:1-c;d*=lump*(1+c*1.5)}
-    B[i]+=d;load[j]-=d
-    if(c>.05){const dry=clamp(.5-load[j]-b*.3)*0+clamp(b+load[j]-.45);Tr[i]=Math.min(1,Tr[i]+c*c*dry*.16+c*.012*(b<.1?1:0))}}
-   if(s+h>.3)for(let j=1;j<K-1;j++)tmp[j]=load[j]*.6+(load[j-1]+load[j+1])*.2;if(s+h>.3)for(let j=1;j<K-1;j++)load[j]=tmp[j]}
+    const hj=hb*(1+amp*(.55*Math.sin(o*11+rs)+.3*Math.sin(o*29+rs*2)+.15*(R(j,7)-.5))),b=B[i]
+    if(b>hj){const t=(b-hj)*(c>.5?.45:.95);B[i]-=t;load[j]+=t}
+    else{let d=Math.min(load[j],(hj-b)*(.85-.4*c));if(c>0)d*=R(i,3)>.35+.4*c?1.4:1-c;B[i]+=d;load[j]-=d}
+    if(c>.05){Tr[i]=Math.min(1,Tr[i]+c*c*(load[j]>.25?.07:0)+c*(b<.05&&load[j]>.05?.03:0))}}
+   if(s+h>.3){for(let j=1;j<K-1;j++)tmp[j]=load[j]*.6+(load[j-1]+load[j+1])*.2;for(let j=1;j<K-1;j++)load[j]=tmp[j]}}
   moved+=L;dirty=true}
  function step(dt){const{h}=pr();if(heat>.55){const k=Math.min(.24,dt*(heat-.55)*3.2);tmp.set(B);for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=j*N+i;if(!M[q])continue;const nb=(M[q-1]?tmp[q-1]:tmp[q])+(M[q+1]?tmp[q+1]:tmp[q])+(M[q-N]?tmp[q-N]:tmp[q])+(M[q+N]?tmp[q+N]:tmp[q]);B[q]=tmp[q]+k*(nb-4*tmp[q])}
    if(h>0)for(let q=0;q<N*N;q++)if(B[q]>0){const a=Math.min(B[q],B[q]*h*dt*.5);B[q]-=a*.6;Sk[q]=Math.min(1,Sk[q]+a*.9)}dirty=true}
   if(dirty){for(let q=0;q<N*N;q++){D[q*4]=Math.min(255,B[q]/4*255);D[q*4+1]=Tr[q]*255;D[q*4+2]=Sk[q]*255}tex.needsUpdate=true;dirty=false}
   layer.material.userData.u.uMelt.value=clamp((heat-.3)/.6)}
  function stats(){let n=0,cov=0,th=0,tear=0,sk=0;for(let q=0;q<N*N;q++){if(!M[q])continue;n++;const on=B[q]>.06||Sk[q]>.3;if(on){cov++;th+=B[q]}if(Tr[q]>.5)tear++;sk+=Sk[q]}
-  return{cov:cov/n,mm:cov?th/cov:0,tears:Math.round(tear/14),soak:sk/n,moved}}
- return{g,layer,bread,reset,stroke,step,stats,set heat(v){heat=v},get heat(){return heat},shape:SH}}
+  return{cov:cov/n,mm:cov?th/cov:0,tears:Math.round(tear/14),soak:cov?sk/cov:0,moved}}
+ return{g,layer,bread,reset,begin(){strokeSeed=Math.random()*6.3},stroke,step,stats,set heat(v){heat=v},get heat(){return heat},shape:SH}}

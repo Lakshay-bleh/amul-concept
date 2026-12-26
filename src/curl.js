@@ -16,7 +16,7 @@ export function curl(){const nu=150,nv=16,n=(nu+1)*(nv+1),P=new Float32Array(n*2
   for(let i=0;i<=nu;i++){const a=i/nu*l,dis=Math.max(0,Ro*Ro-2*k*a),th=(Ro-Math.sqrt(dis))/k,r=Ro-k*th,ps=-Math.PI/2-th,cx=Math.cos(ps),cy=Math.sin(ps)
    let bx=r*cx,by=Ro+r*cy;const hw=CW/2*(1+.05*Math.sin(a*23+1)+.035*Math.sin(a*61))*(1-.25*clamp(1-(l-a)/.25)**2)
    for(let s=0;s<2;s++)for(let j=0;j<=nv;j++){const v=j/nv,z=(v-.5)*2*hw,edge=1-Math.pow(Math.abs(v-.5)*2,6),t=(TH/2*edge+.0001)*(s?-1:1)+(s?0:.004*Math.sin(z*70)*edge)
-    let x=bx+cx*t,y=by+cy*t,zz=z;if(mm>0){x*=sp;zz*=1+.3*mm;y=y*sq}
+    let x=bx+cx*t,y=by+cy*t,zz=z;if(mm>0){x*=sp;zz*=1+.3*mm;y=y*sq;const ax=x/(CW*.75),az=zz/(CW*.6),pull=1/(1+.6*mm*Math.abs(ax*az)),gone=1-.45*Math.max(0,melt-.55)/.45;x*=pull*gone;zz*=pull*gone}
     const o=(s*n+i*(nv+1)+j)*3;P[o]=x;P[o+1]=y;P[o+2]=zz;uv[(s*n+i*(nv+1)+j)*2]=a*1.3;uv[(s*n+i*(nv+1)+j)*2+1]=v}
    for(let q=0;q<4;q++){const s=q>>1,v=q&1?1:0,src=(s*n+i*(nv+1)+v*nv)*3,o=(E+i*4+(q==0?0:q==1?2:q==2?1:3))*3;P[o]=P[src];P[o+1]=P[src+1];P[o+2]=P[src+2]}}
   g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=true;g.computeVertexNormals();m.material.userData.u.uMelt.value=Math.min(1,melt*1.3)}

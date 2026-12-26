@@ -5,7 +5,7 @@ const sh=m=>{m.castShadow=m.receiveShadow=true;return m}
 /* a split pav, toasted face up, and its lid. Cut face top at y=PAVT */
 export const PAVT=.52
 export function pav(){const g=new T.Group(),pr=[[0,0],[.95,0],[1.06,.05],[1.13,.15],[1.15,.3],[1.13,.41],[1.09,.475],[1.03,PAVT]];for(let i=24;i>=0;i--)pr.push([i/24,PAVT])
- const pts=pr.map(p=>new T.Vector2(Math.max(p[0],.0001),p[1])).reverse()
+ const pts=pr.map(p=>new T.Vector2(Math.max(p[0],.0001),p[1]))
  const crumb=`float r=length(vLp.xz);float top=step(${PAVT-.015},vLp.y)*step(r,1.035);
  float cr=smoothstep(.5,.82,fb(vLp.xz*6.5));float pore=smoothstep(.6,.82,vn(vLp.xz*26.+cr*3.));fh=top*max(cr,pore*.85);
  vec3 cut=mix(vec3(.9,.64,.3),vec3(.6,.3,.08),smoothstep(.55,1.03,r)+.35*fb(vLp.xz*3.));cut=mix(cut,vec3(.42,.22,.08),fh*.7);
@@ -20,7 +20,7 @@ export function pav(){const g=new T.Group(),pr=[[0,0],[.95,0],[1.06,.05],[1.13,.
 export function paratha(){const g=new T.Group(),R0=2.15
  const top=sh(new T.Mesh(new T.RingGeometry(.001,R0,140,44).rotateX(-PI/2),foodMat({key:'par',rough:.7,vcode:`{float r=length(transformed.xz);transformed.y=.1+.05*(fb(transformed.xz*.9)-.5)*smoothstep(${R0},${R0-.6},r)-.03*smoothstep(${R0-.3},${R0},r);}`,
  fcode:`float r=length(vLp.xz),a=atan(vLp.z,vLp.x);float lay=.5+.5*sin(r*15.+a*1.+fb(vLp.xz*1.5)*5.);float bl=smoothstep(.56,.74,fb(vLp.xz*2.2+4.));float ch=smoothstep(.72,.8,vn(vLp.xz*9.))*bl;
- fh=smoothstep(.65,1.,lay)*.85;fc=mix(vec3(.88,.64,.32),vec3(.74,.48,.2),lay*.4+fb(vLp.xz*5.)*.3);fc=mix(fc,vec3(.45,.2,.05),bl*.8);fc=mix(fc,vec3(.2,.1,.04),ch*.8);fc*=1.-.18*smoothstep(${R0-.25},${R0},r);fr=mix(.7,.5,bl);`})))
+ fh=smoothstep(.65,1.,lay)*.85;fc=mix(vec3(.7,.44,.17),vec3(.58,.33,.11),lay*.4+fb(vLp.xz*5.)*.3);fc=mix(fc,vec3(.45,.2,.05),bl*.8);fc=mix(fc,vec3(.2,.1,.04),ch*.8);fc*=1.-.18*smoothstep(${R0-.25},${R0},r);fr=mix(.7,.5,bl);`})))
  const side=sh(new T.Mesh(new T.CylinderGeometry(R0,R0-.05,.07,140,1,true),top.material));side.position.y=.035
  g.add(top,side);return{g,mat:top.material,R:R0,top:.1}}
 
@@ -28,9 +28,9 @@ export function paratha(){const g=new T.Group(),R0=2.15
 export const CR=.5
 export function corn(){const g=new T.Group(),L=3.4
  const cob=sh(new T.Mesh(new T.CylinderGeometry(CR,CR,L,120,150,false).rotateZ(PI/2),foodMat({key:'corn',rough:.55,
- vpars:'float kb(vec3 p){float a=atan(p.z,p.y);vec2 c=vec2(a*20./6.2832,p.x*8.2);c.x+=.5*step(1.,mod(floor(c.y),2.));vec2 f=fract(c)-.5;return smoothstep(.56,.16,length(f*vec2(1.,1.25)));}',
- vcode:`{float e=pow(abs(transformed.x)/${(L/2).toFixed(2)},6.);float k=kb(transformed);vec3 n=normalize(vec3(0.,transformed.yz));transformed.yz=n.yz*(${CR}*sqrt(max(0.,1.-e*.75))*(1.-.04*e)+.06*k*(1.-e));}`,
- fpars:'float kb(vec3 p){float a=atan(p.z,p.y);vec2 c=vec2(a*20./6.2832,p.x*8.2);c.x+=.5*step(1.,mod(floor(c.y),2.));vec2 f=fract(c)-.5;return smoothstep(.56,.16,length(f*vec2(1.,1.25)));}',
+ vpars:'float kb(vec3 p){float a=atan(p.z,p.y);vec2 c=vec2(a*26./6.2832,p.x*10.);c.y+=.5*step(1.,mod(floor(c.x),2.));vec2 f=abs(fract(c)-.5);return smoothstep(.5,.3,max(f.x*1.05,f.y));}',
+ vcode:`{float e=pow(abs(transformed.x)/${(L/2).toFixed(2)},6.);float k=kb(transformed);vec3 n=normalize(vec3(0.,transformed.yz));transformed.yz=n.yz*(${CR}*sqrt(max(0.,1.-e*.75))*(1.-.04*e)+.035*k*(1.-e));}`,
+ fpars:'float kb(vec3 p){float a=atan(p.z,p.y);vec2 c=vec2(a*26./6.2832,p.x*10.);c.y+=.5*step(1.,mod(floor(c.x),2.));vec2 f=abs(fract(c)-.5);return smoothstep(.5,.3,max(f.x*1.05,f.y));}',
  fcode:`float k=kb(vLp);fh=1.-k;float ch=smoothstep(.6,.78,fb(vLp.xz*2.6+vLp.y*2.));fc=mix(vec3(.55,.34,.04),vec3(1.,.74,.1),k);fc=mix(fc,vec3(.83,.52,.13),ch*.6);fc=mix(fc,vec3(.16,.09,.04),smoothstep(.74,.86,vn(vLp.xy*7.+vLp.z*5.))*ch);fc*=.72+.28*k;fr=mix(.85,.35,k);`})))
  cob.position.y=CR;cob.rotation.y=.12;g.add(cob);return{g,mat:cob.material,cob}}
 
