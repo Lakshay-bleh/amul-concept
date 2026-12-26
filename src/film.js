@@ -59,7 +59,7 @@ function aim(k){const sh=!portrait&&h<500,H=portrait?k[11]/(w/h):k[6]*(sh?1.22:1
 
 /* knife poses: on edge for shaving, flat for spreading */
 const kv3=new T.Vector3,qa=new T.Quaternion,qb=new T.Quaternion,v1=new T.Vector3,v2=new T.Vector3,m1=new T.Matrix4,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1)
-function knifeAt(p,yaw,tilt,flat){if(flat){qa.setFromAxisAngle(Y,yaw);qb.setFromAxisAngle(X,-PI/2+tilt);KN.quaternion.multiplyQuaternions(qa,qb)}else{qa.setFromAxisAngle(Z,tilt);qb.setFromAxisAngle(Y,PI/2+yaw);KN.quaternion.multiplyQuaternions(qa,qb)}kv3.set(1.05,0,0).applyQuaternion(KN.quaternion);KN.position.copy(p).sub(kv3)}
+function knifeAt(p,yaw,tilt,flat){if(flat){qa.setFromAxisAngle(Y,yaw);qb.setFromAxisAngle(X,-PI/2+tilt);KN.quaternion.multiplyQuaternions(qa,qb)}else{qa.setFromAxisAngle(Z,tilt);qb.setFromAxisAngle(Y,PI/2+yaw);KN.quaternion.multiplyQuaternions(qa,qb)}KN.scale.setScalar(flat?1:.62);kv3.set(1.05*KN.scale.x,0,0).applyQuaternion(KN.quaternion);KN.position.copy(p).sub(kv3)}
 
 /* the heat: icy paper when cold, coral when warm, tawa orange when hot */
 const heatAt=s=>s<1.9?0:s<3.9?.5*sm(s,1.95,2.6):s<5.02?lerp(.5,1,sm(s,4.0,4.5)):s<8.05?.55:toyHeat
@@ -75,7 +75,7 @@ setHeat(.4)
 {let kx=null,kv=0;knob.addEventListener('pointerdown',e=>{kx=e.clientX;kv=toyHeat;knob.setPointerCapture(e.pointerId)});knob.addEventListener('pointermove',e=>{if(kx!=null)setHeat(kv+(e.clientX-kx)/160)});for(const k of['pointerup','pointercancel'])knob.addEventListener(k,e=>{if(kx!=null&&Math.abs(e.clientX-kx)<4)setHeat(toyHeat<.3?.5:toyHeat<.7?.9:.1);kx=null})
  knob.addEventListener('keydown',e=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[e.key];if(d){e.preventDefault();setHeat(toyHeat+d)}})}
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-TT),hit=new T.Vector3,nd=new T.Vector2
-const toLocal=(cx,cy)=>{nd.set(cx/w*2-1,-(cy/h)*2+1);ray.setFromCamera(nd,cam);if(!ray.ray.intersectPlane(plane,hit))return null;return hit.clone().sub(TX)}
+const toLocal=(cx,cy)=>{cy+=+getComputedStyle(root).getPropertyValue('--push2')||0;nd.set(cx/w*2-1,-(cy/h)*2+1);ray.setFromCamera(nd,cam);if(!ray.ray.intersectPlane(plane,hit))return null;return hit.clone().sub(TX)}
 let drag=false,lastP=null,kp=new T.Vector3(.9,0,.9),kyaw=0,kdown=0,pid=null,spreadT=0
 const playing=()=>s>8.05
 pad.addEventListener('pointerdown',e=>{if(e.button||!playing())return;const p=toLocal(e.clientX,e.clientY);if(!p)return;drag=true;TO.begin();pid=e.pointerId;lastP=p;kp.copy(p);pad.classList.add('held');try{pad.setPointerCapture(e.pointerId)}catch(_){}})
@@ -94,10 +94,12 @@ async function picture(){const W=1080,H=1350,pw=w,ph=h,pr=gl.getPixelRatio(),pp=
 save.hidden=true
 save.onclick=async()=>{const c=await picture(),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),f=new File([b],'my-toast.jpg',{type:'image/jpeg'});if(coarse&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f],title:'Butter has no manners'});return}catch(e){if(e.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 
+const bx=(pts,obj)=>{const r=[1e9,1e9,-1e9,-1e9];for(const p of pts){v1.set(...p);if(obj)v1.applyMatrix4(obj.matrixWorld);v1.project(cam);const x=(v1.x*.5+.5)*w,y=(.5-v1.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)}return r}
 /* scroll */
 const secs=$$('main section');let tops=[],st=0,s=0,idle=0,fz=null
-const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;const p=w/h<1;SG.layout(p);portrait=p;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);cam.aspect=w/h;tops=secs.map(q=>q.offsetTop);tops.push($('footer').offsetTop);read()}
-const read=()=>{const y=scrollY;let i=0;while(i<secs.length-1&&y>=tops[i+1])i++;st=i+clamp((y-tops[i])/(tops[i+1]-tops[i]))}
+const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;const p=w/h<1;SG.layout(p);portrait=p;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);cam.aspect=w/h;tops=secs.map(q=>q.offsetTop);tops.push($('footer').offsetTop);gap=0;if(portrait){aim(shot(8.5));const b=bx([[-1.5,TT,1.45],[1.5,TT,1.45],[0,0,1.45]].map(p=>[p[0]+TX.x,p[1],p[2]+TX.z])),v=toyCap.style.visibility;toyCap.style.visibility='hidden';const t=toyCap.getBoundingClientRect().top+(+getComputedStyle(root).getPropertyValue('--push')||0);toyCap.style.visibility=v;gap=Math.max(0,t-b[3]-16)}read()}
+const foot=$('footer'),toyCap=$('.toy');let gap=0
+const read=()=>{const ov=Math.max(0,innerHeight-foot.getBoundingClientRect().top);root.style.setProperty('--push',ov.toFixed(0));root.style.setProperty('--push2',Math.max(0,ov-gap).toFixed(0));const y=scrollY;let i=0;while(i<secs.length-1&&y>=tops[i+1])i++;st=i+clamp((y-tops[i])/(tops[i+1]-tops[i]))}
 const go=(v,smooth)=>{const i=Math.min(secs.length-1,Math.floor(v));scrollTo({top:tops[i]+(v-i)*(tops[i+1]-tops[i]),behavior:smooth?'smooth':'instant'})}
 const caps=$$('.cap').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out,on:-1}))
 const hc=new T.Color
@@ -150,10 +152,9 @@ addEventListener('scroll',read,{passive:true})
 $$('.top a').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.s)});if(location.hash=='#play')go(8.3)
 gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('live','go');caps.forEach(q=>q.e.removeAttribute('style'));home()})
 /* what the checks look at */
-const bx=(pts,obj)=>{const r=[1e9,1e9,-1e9,-1e9];for(const p of pts){v1.set(...p);if(obj)v1.applyMatrix4(obj.matrixWorld);v1.project(cam);const x=(v1.x*.5+.5)*w,y=(.5-v1.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)}return r}
 const ring=(c,r,y,n=16)=>[...Array(n)].map((_,i)=>[c.x+Math.sin(i/n*TAU)*r,y,c.z+Math.cos(i/n*TAU)*r])
 window.__stat={n:0};window.__go=go
-if(dev)window.__d={beats:()=>[.02,.4,1.0,1.45,1.8,2.2,2.6,3.0,3.5,4.2,4.6,4.9,5.3,5.7,6.3,6.6,6.85,7.3,7.7,8.4],toy:TO,say,scene,KN,demo(ht){TO.reset();setHeat(ht);for(const[a,b]of[[[-1.2,0,-.5],[1.2,0,-.45]],[[1.2,0,0],[-1.2,0,.05]],[[-1.2,0,.5],[1.2,0,.55]],[[1.1,0,-.9],[-1.1,0,-.9]],[[-1.1,0,.95],[1.1,0,.9]]])TO.stroke(new T.Vector3(...a),new T.Vector3(...b));for(let i=0;i<40;i++)step(1/60);verdict();draw()},picture:async()=>(await picture()).toDataURL('image/jpeg',.85),stroke:(a,b)=>{TO.stroke(new T.Vector3(...a),new T.Vector3(...b));verdict()},setHeat,
+if(dev)window.__d={beats:()=>[.02,.4,1.0,1.45,1.8,2.2,2.6,3.0,3.5,4.2,4.6,4.9,5.3,5.7,6.3,6.6,6.85,7.3,7.7,8.4,8.45],toy:TO,say,scene,KN,demo(ht){TO.reset();setHeat(ht);for(const[a,b]of[[[-1.2,0,-.5],[1.2,0,-.45]],[[1.2,0,0],[-1.2,0,.05]],[[-1.2,0,.5],[1.2,0,.55]],[[1.1,0,-.9],[-1.1,0,-.9]],[[-1.1,0,.95],[1.1,0,.9]]])TO.stroke(new T.Vector3(...a),new T.Vector3(...b));for(let i=0;i<40;i++)step(1/60);verdict();draw()},picture:async()=>(await picture()).toDataURL('image/jpeg',.85),stroke:(a,b)=>{TO.stroke(new T.Vector3(...a),new T.Vector3(...b));verdict()},setHeat,
  set(v){go(v);read();fz=1;s=st;heat=heatAt(s);for(let i=0;i<30;i++){idle+=.02;step(.02)}draw()},run(sec){for(let i=0;i<sec*60;i++){idle+=1/60;step(1/60)}draw()},free(){fz=null},info:()=>({...gl.info.render,dpr}),
  things(){SG.g.updateMatrixWorld();const o=[];if(SG.g.visible&&s<.9)o.push(['sign',...bx(SG.box(),SG.g)]);if(s>.98&&s<1.9)o.push(['block',...bx([[-1.2,0,-.7],[1.2,0,-.7],[-1.2,BH,.7],[1.2,BH,.7],[-1.2,0,.7],[1.2,BH,-.7]].map(p=>[p[0]+BLK.x,p[1],p[2]+BLK.z]))]);if(s>2.6&&s<3.9)o.push(['pav',...bx(ring(PAV,1.15,0).concat(ring(PAV,1.0,PAVT)))]);if(s>5.2&&s<5.95)o.push(['paratha',...bx(ring(PX,PR.R,.1))]);if(s>6.2&&s<6.95)o.push(['bhutta',...bx([[CX.x-1.7,0,-CR],[CX.x+1.7,2*CR,CR],[CX.x-1.7,2*CR,CR],[CX.x+1.7,0,-CR]])]);if(s>7.2&&s<7.95)o.push(['dosa',...bx([[DX.x-2.2,0,-DR],[DX.x+2.2,2*DR,DR],[DX.x-2.2,2*DR,DR],[DX.x+2.2,0,-DR]])]);if(s>8.1)o.push(['toast',...bx([[-1.5,TT,-1.6],[1.5,TT,1.4],[-1.5,TT,1.4],[1.5,TT,-1.6]].map(p=>[p[0]+TX.x,p[1],p[2]+TX.z]))]);return o}}
 /* warm every shader before the first frame so nothing hitches mid-scroll */
