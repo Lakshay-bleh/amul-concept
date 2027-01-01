@@ -143,9 +143,10 @@ function patDrop(p,mat,s,a,at,an,grow,_){const u=mat.userData.u;p.visible=s>a-.0
 
 let last=performance.now(),slow=0,cnt=0,vis=true
 new IntersectionObserver(e=>{vis=e[0].isIntersecting},{}).observe($('main'))
+let span=0
 const frame=t=>{requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.min(raw,.05);last=t;if(document.hidden||!vis||fz)return
  s=Math.abs(st-s)>2?st:lerp(s,st,1-Math.exp(-dt*8));idle+=dt;step(dt);draw();__stat.n++
- if(raw<.2){slow+=raw>.0215?1:0;if(++cnt>=90){if(slow>40&&dpr>.8){dpr=Math.max(.8,dpr*.85);size()}cnt=slow=0}}}
+ if(raw<.4){slow+=raw>.0215?1:0;cnt++;if((span+=raw)>=1.5){if(slow>cnt*.45&&dpr>.8){dpr=Math.max(.8,dpr*(span/cnt>.034?.7:.85));size()}cnt=slow=span=0}}}
 size();s=st
 let lw=innerWidth;addEventListener('resize',()=>{if(coarse&&innerWidth==lw)return;lw=innerWidth;const v=st;size();if(!coarse)go(v)})
 addEventListener('scroll',read,{passive:true})
